@@ -725,10 +725,11 @@ a.menu-item {
    since a blanked English sentence alone can fit many different words. */
 .quiz-meaning-hint { font-size: 13px; color: var(--muted); font-style: italic; }
 /* Recall-mode blanks, typed directly in place inside the sentence instead
-   of gathered into one separate input/textarea below it (see WordReview.tsx
-   computeBlank and EndConversationControl.tsx's QuizPanel). .quiz-blank-
-   sentence just needs to let its inline inputs wrap with the surrounding
-   text; .quiz-prompt already sets the font. */
+   of gathered into one separate input/textarea below it (see the "___"
+   prompt splits in WordReview.tsx's recall card and
+   EndConversationControl.tsx's QuizPanel). .quiz-blank-sentence just needs
+   to let its inline inputs wrap with the surrounding text; .quiz-prompt
+   already sets the font. */
 .quiz-blank-sentence { line-height: 1.8; }
 .quiz-blank-input {
   max-width: calc(100% - 4px);

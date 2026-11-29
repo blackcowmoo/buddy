@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { QuizQuestion, StudySummarySentence } from "../lib/protocol";
-import { markQuizCompleted, type SessionJobStatus } from "../lib/sessions";
+import type { QuizQuestion } from "../lib/protocol";
+import { markQuizCompleted } from "../lib/sessions";
+import type { ConversationEndState } from "../lib/conversationEnd";
 import { useDismiss } from "../hooks/useDismiss";
 import { checkQuizAnswer, normalizeQuizAnswer } from "../lib/quizCheck";
 import { QuizBlankInput } from "./QuizBlankInput";
@@ -44,7 +45,9 @@ const initialQuizProgress: QuizProgress = {
 // has even started. Reopening an ended room shows whatever the room's own
 // SessionDetail already carries — ended/studySummary/studySummaryStatus —
 // with "pending"/"failed" kept fresh by pollEndedField (see enterChat)
-// while the background job is still working.
+// while the background job is still working. The six wrap-up props are
+// App's own ConversationEndState (lib/conversationEnd) passed through
+// unchanged, so they are typed as that rather than restated here.
 export function EndConversationControl({
   sessionId,
   ended,
@@ -57,14 +60,8 @@ export function EndConversationControl({
   onRestudy,
   onQuizCompleted,
   onQuizReset,
-}: {
+}: ConversationEndState & {
   sessionId: string | null;
-  ended: boolean;
-  studySummary: StudySummarySentence[];
-  studySummaryStatus: SessionJobStatus;
-  quiz: QuizQuestion[];
-  quizStatus: SessionJobStatus;
-  quizCompleted: boolean;
   onEnd: () => void;
   onRestudy: () => void;
   onQuizCompleted: () => void;
