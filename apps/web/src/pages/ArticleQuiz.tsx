@@ -35,6 +35,7 @@ import { LoadingHint } from "../components/LoadingHint";
 import type { LoadState } from "../lib/loadState";
 import { readStored, writeStored } from "../lib/storedValue";
 import { newestFirst } from "../lib/listView";
+import { readUrlParam, writeUrlParam } from "../lib/urlParam";
 
 // How often to re-check a draw that's still generating in the background
 // (see asyncjob.KindArticleStudy) — a poll, not a push, since nothing on the
@@ -69,25 +70,8 @@ export function shouldCenterWordLookup(anchorLeft: number, panelWidth: number, v
 type View = "reading" | "quiz" | "result" | null;
 
 // Mirror the open article into the URL's ?article= query (the same pattern
-// as WordNuance.tsx's ?lesson=), so refreshing the reading view reopens that
-// article instead of dropping back to the list, and browser back/forward
-// walks list ↔ article. A query param rather than a path segment because
-// lib/route.ts resolves pages by pathname suffix ("/article?... still
-// resolves to the article page) and the server's SPA fallback already
-// serves index.html for it.
-function articleParamId(): string | null {
-  return new URLSearchParams(window.location.search).get("article");
-}
-
-// `replace` swaps the URL in place for corrections (a stale id), while
-// learner-driven open/back actions push real history entries.
-function setArticleParam(id: string | null, replace = false): void {
-  const url = new URL(window.location.href);
-  if (id) url.searchParams.set("article", id);
-  else url.searchParams.delete("article");
-  if (replace) window.history.replaceState(null, "", url);
-  else window.history.pushState(null, "", url);
-}
+// as WordNuance.tsx's ?lesson=, shared in lib/urlParam.ts) so refreshing the
+// reading view reopens that article instead of dropping back to the list.
 
 type DrawState = "idle" | "drawing" | "noMore" | "error";
 type TrackedWordStatus = WordReviewStatus | "saving";
@@ -434,7 +418,7 @@ export function ArticleQuiz() {
     const res = await drawArticle();
     if (res.status === "ok") {
       showDraw(res.draw);
-      setArticleParam(res.draw.id);
+      writeUrlParam("article", res.draw.id);
       if (res.draw.status !== "done") {
         const token = {};
         pollTokenRef.current = token;
@@ -448,8 +432,9 @@ export function ArticleQuiz() {
   // Reopens one of the caller's own draws from the list, whether it's done
   // (read the past summary/quiz result) or still generating (resume
   // watching it finish instead of it looking abandoned). `push` records the
-  // id in the URL (see setArticleParam); the URL-restore paths (mount
-  // effect, popstate) pass false because the URL already carries it.
+  // id in the URL (see lib/urlParam.ts's writeUrlParam); the URL-restore
+  // paths (mount effect, popstate) pass false because the URL already
+  // carries it.
   const openInstance = useCallback(
     async (id: string, push = true) => {
       const openToken = ++navigationRef.current;
@@ -460,11 +445,11 @@ export function ArticleQuiz() {
         // typo) must not strand the URL on a detail that can never render.
         // From a plain list click the param isn't set yet, so this is a
         // URL-preserving no-op there.
-        if (articleParamId() !== null) setArticleParam(null, true);
+        if (readUrlParam("article") !== null) writeUrlParam("article", null, true);
         return;
       }
       showDraw(found);
-      if (push) setArticleParam(id);
+      if (push) writeUrlParam("article", id);
       if (found.status !== "done" || !found.translation) {
         const token = {};
         pollTokenRef.current = token;
@@ -702,7 +687,7 @@ export function ArticleQuiz() {
     // Only an in-app back has a param to undo; a popstate that already
     // landed on the param-less URL must not push another list entry (that
     // would break the browser's forward button).
-    if (articleParamId() !== null) setArticleParam(null);
+    if (readUrlParam("article") !== null) writeUrlParam("article", null);
     pollTokenRef.current = null; // stop watching; generation itself keeps going server-side
     phrasesTokenRef.current = null; // ditto for the key-phrases watch
     phrasesWatchedRef.current = null;
@@ -725,10 +710,10 @@ export function ArticleQuiz() {
   // landed URL names — or resets to the list when it names nothing
   // (mirrors WordNuance.tsx's popstate handling).
   useEffect(() => {
-    const restored = articleParamId();
+    const restored = readUrlParam("article");
     if (restored) void openInstance(restored, false);
     const pop = () => {
-      const next = articleParamId();
+      const next = readUrlParam("article");
       if (next) void openInstance(next, false);
       else backToList();
     };

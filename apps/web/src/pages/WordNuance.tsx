@@ -9,13 +9,8 @@ import { NuanceQuestionCard } from "../components/NuanceQuestionCard";
 import { canRepeatQuestion, deleteNuanceLesson, drawNuanceLesson, dueQuestions, fetchNuanceLesson, fetchNuanceLessons, lessonTitle, nextReview, practiceNuance, retryNuanceLesson, type NuanceAction, type NuanceLesson } from "../lib/nuance";
 import { formatAbsoluteDateTime, formatMessageTime } from "../lib/time";
 import { newestFirst } from "../lib/listView";
+import { readUrlParam, writeUrlParam } from "../lib/urlParam";
 
-const selectedID = () => new URLSearchParams(window.location.search).get("lesson");
-function navigate(id: string | null) {
-  const url = new URL(window.location.href);
-  if (id) url.searchParams.set("lesson", id); else url.searchParams.delete("lesson");
-  window.history.pushState(null, "", url);
-}
 const generating = (l: NuanceLesson) => l.status === "pending" || l.status === "processing";
 
 function lessonStatus(lesson: NuanceLesson): string {
@@ -63,15 +58,15 @@ export function WordNuance() {
     setLoading(false);
     if (!lesson) { setError("문제를 불러오지 못했어요. 목록에서 다시 열어 주세요."); return; }
     remember(lesson); setSelected(lesson); setPracticing(lesson.state.queue.length > 0);
-    if (push) navigate(id);
+    if (push) writeUrlParam("lesson", id);
   }, [remember]);
 
   useEffect(() => {
     void load();
-    const id = selectedID();
+    const id = readUrlParam("lesson");
     if (id) void open(id, false);
     const pop = () => {
-      const next = selectedID();
+      const next = readUrlParam("lesson");
       if (next) void open(next, false);
       else { navigation.current++; setSelected(null); setError(null); setLoading(false); void load(); }
     };
@@ -133,10 +128,10 @@ export function WordNuance() {
       if (words) { setWordA(""); setWordB(""); }
       remember(lesson);
       if (token !== navigation.current) return;
-      navigation.current++; setSelected(lesson); setPracticing(false); navigate(lesson.id);
+      navigation.current++; setSelected(lesson); setPracticing(false); writeUrlParam("lesson", lesson.id);
     });
   };
-  const back = () => { navigation.current++; setSelected(null); setError(null); setLoading(false); navigate(null); void load(); };
+  const back = () => { navigation.current++; setSelected(null); setError(null); setLoading(false); writeUrlParam("lesson", null); void load(); };
   const remove = (id: string) => {
     if (!window.confirm("이 비교 묶음과 풀이 기록을 삭제할까요?")) return;
     void run(async () => {
