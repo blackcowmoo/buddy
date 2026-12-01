@@ -71,16 +71,6 @@ func (p *Pipeline) AnalyzeTranslationFromDraft(ctx context.Context, text, chatDr
 	return p.analyzeFromDraft(ctx, translationSystemPrompt(p.FeedbackLang), text, false, chatDraft)
 }
 
-// AnalyzeTranslationFast is AnalyzeTranslation's FAST-track counterpart: one
-// call to the chat model (p.LLM/p.ChatModel) instead of the analysis
-// ensemble, mirroring analyzeCorrectionFast — see translateAssistant()'s
-// two-stage flow. The Chat model's own queue applies to this call. A blank
-// (whitespace-only) result is treated as an error, matching analyze()'s own
-// "no blank winners" contract. chatDraft handles trimming and validation.
-func (p *Pipeline) AnalyzeTranslationFast(ctx context.Context, text string) (string, error) {
-	return p.chatDraft(ctx, translationSystemPrompt(p.FeedbackLang), text, false)
-}
-
 // TranslateWithContext translates text into the learner's native language
 // (FeedbackLang), using priorTurns — verbatim, in order — as context, the
 // same "conversation so far" shape correct() feeds the grammar pass via

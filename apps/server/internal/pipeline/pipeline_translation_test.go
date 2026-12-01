@@ -156,9 +156,6 @@ func TestTranslationEntryPointsReturnTrimmedNonBlankText(t *testing.T) {
 		{name: "from draft", run: func(p *Pipeline) (string, error) {
 			return p.AnalyzeTranslationFromDraft(context.Background(), "hello", "")
 		}},
-		{name: "fast", run: func(p *Pipeline) (string, error) {
-			return p.AnalyzeTranslationFast(context.Background(), "hello")
-		}},
 		{name: "with context", run: func(p *Pipeline) (string, error) {
 			return p.TranslateWithContext(context.Background(), []llm.Message{{Role: llm.RoleUser, Content: "Good morning."}}, "hello")
 		}},
