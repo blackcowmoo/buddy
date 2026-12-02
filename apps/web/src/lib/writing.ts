@@ -4,7 +4,7 @@ import type { Issue } from "./protocol";
 type WritingStatus = "pending" | "done" | "failed";
 // "" is the server's "no check bound to the stored answer" state; "pending"
 // means a detached server-side check is running (or waiting to be re-run).
-export type WritingCheckStatus = "" | "pending" | "done" | "failed";
+type WritingCheckStatus = "" | "pending" | "done" | "failed";
 
 export interface WritingPrompt {
   id: string;
