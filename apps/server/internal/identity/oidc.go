@@ -42,8 +42,8 @@ func (o OIDCIdentifier) Identify(w http.ResponseWriter, r *http.Request) (string
 }
 
 // verify checks raw against Dex's keys and returns the token's email claim
-// and expiry. Split out from Identify so CachedOIDCIdentifier (cache.go) can
-// reuse the same check for both its initial verification and its background
+// and expiry. Split out from Identify so CachedOIDCIdentifier (cached_oidc.go)
+// can reuse the same check for both its initial verification and its background
 // revalidation, without duplicating claim parsing.
 func (o OIDCIdentifier) verify(ctx context.Context, raw string) (email string, expiry time.Time, err error) {
 	idToken, err := o.verifier.Verify(ctx, raw)
